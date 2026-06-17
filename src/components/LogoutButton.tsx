@@ -6,7 +6,16 @@ export default function LogoutButton() {
   return (
     <button
       onClick={() => signOut({ callbackUrl: "/" })}
-      style={{ backgroundColor: "#e53e3e", color: "white", padding: "10px 24px", borderRadius: "8px", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "15px" }}
+      style={{
+        backgroundColor: "transparent",
+        color: "#f87171",
+        padding: "8px 16px",
+        borderRadius: "8px",
+        border: "1px solid #334155",
+        cursor: "pointer",
+        fontWeight: 600,
+        fontSize: "14px",
+      }}
     >
       Cerrar sesión
     </button>

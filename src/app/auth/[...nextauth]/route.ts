@@ -3,15 +3,11 @@ import GoogleProvider from "next-auth/providers/google";
 import GitHubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { users } from "@/lib/users";
 
-// Usuarios en memoria (simulación de BD)
-const users: { id: string; name: string; email: string; password: string }[] = [];
-
-// Control de intentos fallidos
 const loginAttempts: Record<string, { count: number; lockedUntil?: number }> = {};
-
 const MAX_ATTEMPTS = 5;
-const LOCK_TIME_MS = 5 * 60 * 1000; // 5 minutos
+const LOCK_TIME_MS = 5 * 60 * 1000;
 
 const handler = NextAuth({
   providers: [
@@ -35,7 +31,6 @@ const handler = NextAuth({
         const email = credentials.email;
         const now = Date.now();
 
-        // Verificar bloqueo
         const attempts = loginAttempts[email];
         if (attempts?.lockedUntil && now < attempts.lockedUntil) {
           throw new Error("Cuenta bloqueada. Intenta más tarde.");
@@ -51,19 +46,15 @@ const handler = NextAuth({
         if (!isValid) {
           const current = loginAttempts[email] || { count: 0 };
           current.count += 1;
-
           if (current.count >= MAX_ATTEMPTS) {
             current.lockedUntil = now + LOCK_TIME_MS;
             current.count = 0;
           }
-
           loginAttempts[email] = current;
           throw new Error("Credenciales inválidas");
         }
 
-        // Login exitoso — resetear intentos
         delete loginAttempts[email];
-
         return { id: user.id, name: user.name, email: user.email };
       },
     }),
@@ -90,4 +81,3 @@ const handler = NextAuth({
 });
 
 export { handler as GET, handler as POST };
-export { users }; // exportar para el registro
